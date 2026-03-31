@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Roof — Stormwater Management</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-dark: #27500A;
+    --green-mid:  #639922;
+    --bg:         #F7F6F2;
+    --card:       #FFFFFF;
+    --border:     rgba(0,0,0,0.08);
+    --muted:      #888780;
+    --dark:       #444441;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 48px;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.9rem; font-weight: 400;
+    color: var(--green-dark); margin-bottom: 5px;
+  }
+  header p { font-size: 13px; color: var(--muted); font-weight: 300; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px;
+    width: 100%; max-width: 800px; margin-bottom: 18px;
+  }
+  .step-nav {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .step-title { flex: 1; font-size: 14px; font-weight: 500; min-width: 160px; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #D3D1C7; border: none; padding: 0;
+    cursor: pointer; transition: background .2s, transform .2s;
+  }
+  .dot.active { background: var(--green-mid); transform: scale(1.3); }
+  .nav-btns { display: flex; gap: 8px; }
+  button.nav {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; padding: 6px 16px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: white; color: var(--dark);
+    cursor: pointer; transition: background .15s;
+  }
+  button.nav:hover { background: var(--bg); }
+  button.nav:disabled { opacity: 0.35; cursor: not-allowed; }
+  button.nav.primary { background: var(--green-mid); color: white; border-color: var(--green-mid); }
+  button.nav.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+  svg#scene { width: 100%; display: block; }
+  .desc {
+    margin-top: 14px; padding: 12px 16px;
+    background: var(--bg); border-radius: 10px;
+    font-size: 13px; color: #5F5E5A; line-height: 1.65;
+    border-left: 3px solid var(--green-mid);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 10px; margin-top: 14px;
+  }
+  .stat { background: var(--bg); border-radius: 10px; padding: 11px 13px; text-align: center; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .stat-value { font-size: 21px; font-weight: 500; }
+  .stat-value.green { color: var(--green-dark); }
+  .stat-value.red   { color: #A32D2D; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5F5E5A; }
+  .swatch { width: 13px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Green roof stormwater management</h1>
+  <p>McMaster University — Engineering 2PX3 &nbsp;|&nbsp; Interactive simulation</p>
+</header>
+
+<div class="card">
+  <div class="step-nav">
+    <div class="step-title" id="step-title"></div>
+    <div class="dots" id="dots"></div>
+    <div class="nav-btns">
+      <button class="nav" id="prevBtn" onclick="move(-1)">Back</button>
+      <button class="nav primary" id="nextBtn" onclick="move(1)">Next</button>
+    </div>
+  </div>
+
+  <svg id="scene" viewBox="0 0 740 350">
+
+    <!-- SKY -->
+    <rect x="0" y="0" width="740" height="210" fill="#E6F1FB" opacity="0.22"/>
+
+    <!-- ===== LEFT: GREEN ROOF ===== -->
+    <!-- Plants (static triangles) -->
+    <rect x="46"  y="97"  width="3" height="11" fill="#3B6D11"/>
+    <polygon points="36,108 48,91 60,108"   fill="#639922"/>
+    <rect x="89"  y="95"  width="3" height="13" fill="#3B6D11"/>
+    <polygon points="79,108 91,89 103,108"  fill="#97C459"/>
+    <rect x="136" y="97"  width="3" height="11" fill="#3B6D11"/>
+    <polygon points="126,108 138,92 150,108" fill="#639922"/>
+    <rect x="186" y="96"  width="3" height="12" fill="#3B6D11"/>
+    <polygon points="176,108 188,91 200,108" fill="#97C459"/>
+    <rect x="233" y="97"  width="3" height="11" fill="#3B6D11"/>
+    <polygon points="223,108 235,92 247,108" fill="#639922"/>
+    <rect x="279" y="96"  width="3" height="12" fill="#3B6D11"/>
+    <polygon points="269,108 281,91 293,108" fill="#97C459"/>
+    <rect x="326" y="97"  width="3" height="11" fill="#3B6D11"/>
+    <polygon points="316,108 328,92 340,108" fill="#639922"/>
+    <!-- Vegetation layer -->
+    <rect x="10" y="108" width="348" height="18" fill="#C0DD97" stroke="#639922" stroke-width="0.5"/>
+    <!-- Growing medium -->
+    <rect x="10" y="126" width="348" height="22" fill="#8B5E3C" stroke="#5F4020" stroke-width="0.5"/>
+    <circle cx="50"  cy="136" r="2"   fill="#5F4020" opacity="0.5"/>
+    <circle cx="110" cy="131" r="2.5" fill="#5F4020" opacity="0.4"/>
+    <circle cx="170" cy="138" r="2"   fill="#5F4020" opacity="0.45"/>
+    <circle cx="230" cy="132" r="2"   fill="#5F4020" opacity="0.4"/>
+    <circle cx="290" cy="137" r="2.5" fill="#5F4020" opacity="0.5"/>
+    <circle cx="340" cy="132" r="2"   fill="#5F4020" opacity="0.4"/>
+    <!-- Filter membrane -->
+    <rect x="10" y="148" width="348" height="7" fill="#B4B2A9" stroke="#888780" stroke-width="0.5"/>
+    <!-- Gravel -->
+    <rect x="10" y="155" width="348" height="24" fill="#D3D1C7" stroke="#888780" stroke-width="0.5"/>
+    <ellipse cx="36"  cy="164" rx="9" ry="5" fill="#C5C3B9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="70"  cy="170" rx="8" ry="5" fill="#B4B2A9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="104" cy="163" rx="9" ry="5" fill="#C5C3B9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="138" cy="170" rx="8" ry="5" fill="#B4B2A9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="172" cy="163" rx="9" ry="5" fill="#C5C3B9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="206" cy="170" rx="8" ry="5" fill="#B4B2A9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="240" cy="163" rx="9" ry="5" fill="#C5C3B9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="274" cy="170" rx="8" ry="5" fill="#B4B2A9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="308" cy="163" rx="9" ry="5" fill="#C5C3B9" stroke="#888780" stroke-width="0.3"/>
+    <ellipse cx="342" cy="170" rx="7" ry="5" fill="#B4B2A9" stroke="#888780" stroke-width="0.3"/>
+    <!-- Waterproof membrane -->
+    <rect x="10" y="179" width="348" height="8"  fill="#444441" stroke="#2C2C2A" stroke-width="0.5"/>
+    <!-- Structural slab -->
+    <rect x="10" y="187" width="348" height="20" fill="#888780" stroke="#5F5E5A" stroke-width="0.5"/>
+    <!-- Building -->
+    <rect x="10" y="207" width="348" height="100" fill="#E8E7E2" stroke="#D3D1C7" stroke-width="0.5"/>
+    <!-- Row 1 windows -->
+    <rect x="30"  y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="46"  y1="222" x2="46"  y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="30"  y1="232" x2="62"  y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="90"  y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="106" y1="222" x2="106" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="90"  y1="232" x2="122" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="152" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="168" y1="222" x2="168" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="152" y1="232" x2="184" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="214" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="230" y1="222" x2="230" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="214" y1="232" x2="246" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="282" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="298" y1="222" x2="298" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="282" y1="232" x2="314" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <!-- Row 2 windows -->
+    <rect x="30"  y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="46"  y1="260" x2="46"  y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="30"  y1="270" x2="62"  y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="90"  y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="106" y1="260" x2="106" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="90"  y1="270" x2="122" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="152" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="168" y1="260" x2="168" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="152" y1="270" x2="184" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="214" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="230" y1="260" x2="230" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="214" y1="270" x2="246" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="282" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="298" y1="260" x2="298" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="282" y1="270" x2="314" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <!-- Gutter -->
+    <rect x="10" y="106" width="348" height="4" rx="1" fill="#5F5E5A" opacity="0.5"/>
+    <!-- Downspout -->
+    <rect x="350" y="179" width="8" height="128" rx="2" fill="#5F5E5A" opacity="0.5"/>
+    <!-- Gutter water (green side — small amount, light blue) -->
+    <rect id="gw-l" x="10" y="106" width="0" height="4" fill="#85B7EB" opacity="0"/>
+    <!-- Title -->
+    <text x="184" y="100" text-anchor="middle" font-family="'DM Serif Display',serif" font-size="13" fill="#27500A">Green roof</text>
+
+    <!-- ===== RIGHT: CONVENTIONAL ROOF ===== -->
+    <!-- Tar surface -->
+    <rect x="382" y="110" width="348" height="14" fill="#2C2C2A" stroke="#444441" stroke-width="0.5"/>
+    <circle cx="406" cy="116" r="2.5" fill="#5F5E5A"/>
+    <circle cx="436" cy="113" r="2"   fill="#888780"/>
+    <circle cx="472" cy="117" r="3"   fill="#5F5E5A"/>
+    <circle cx="510" cy="113" r="2"   fill="#888780"/>
+    <circle cx="548" cy="117" r="2.5" fill="#5F5E5A"/>
+    <circle cx="584" cy="113" r="2"   fill="#888780"/>
+    <circle cx="620" cy="117" r="3"   fill="#5F5E5A"/>
+    <circle cx="658" cy="113" r="2.5" fill="#888780"/>
+    <circle cx="708" cy="116" r="2"   fill="#5F5E5A"/>
+    <!-- Insulation -->
+    <rect x="382" y="124" width="348" height="16" fill="#FAC775" stroke="#BA7517" stroke-width="0.5" opacity="0.7"/>
+    <!-- Membrane -->
+    <rect x="382" y="140" width="348" height="8"  fill="#444441" stroke="#2C2C2A" stroke-width="0.5"/>
+    <!-- Structural slab -->
+    <rect x="382" y="148" width="348" height="20" fill="#888780" stroke="#5F5E5A" stroke-width="0.5"/>
+    <!-- Building -->
+    <rect x="382" y="168" width="348" height="139" fill="#E8E7E2" stroke="#D3D1C7" stroke-width="0.5"/>
+    <!-- Row 1 windows -->
+    <rect x="402" y="183" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="418" y1="183" x2="418" y2="203" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="402" y1="193" x2="434" y2="193" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="462" y="183" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="478" y1="183" x2="478" y2="203" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="462" y1="193" x2="494" y2="193" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="526" y="183" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="542" y1="183" x2="542" y2="203" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="526" y1="193" x2="558" y2="193" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="590" y="183" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="606" y1="183" x2="606" y2="203" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="590" y1="193" x2="622" y2="193" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="658" y="183" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="674" y1="183" x2="674" y2="203" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="658" y1="193" x2="690" y2="193" stroke="#8AADA8" stroke-width="0.5"/>
+    <!-- Row 2 windows -->
+    <rect x="402" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="418" y1="222" x2="418" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="402" y1="232" x2="434" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="462" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="478" y1="222" x2="478" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="462" y1="232" x2="494" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="526" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="542" y1="222" x2="542" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="526" y1="232" x2="558" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="590" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="606" y1="222" x2="606" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="590" y1="232" x2="622" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="658" y="222" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="674" y1="222" x2="674" y2="242" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="658" y1="232" x2="690" y2="232" stroke="#8AADA8" stroke-width="0.5"/>
+    <!-- Row 3 windows -->
+    <rect x="402" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="418" y1="260" x2="418" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="402" y1="270" x2="434" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="462" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="478" y1="260" x2="478" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="462" y1="270" x2="494" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="526" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="542" y1="260" x2="542" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="526" y1="270" x2="558" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="590" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="606" y1="260" x2="606" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="590" y1="270" x2="622" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <rect x="658" y="260" width="32" height="20" rx="2" fill="#C8DDD8" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="674" y1="260" x2="674" y2="280" stroke="#8AADA8" stroke-width="0.5"/>
+    <line x1="658" y1="270" x2="690" y2="270" stroke="#8AADA8" stroke-width="0.5"/>
+    <!-- Gutter -->
+    <rect x="382" y="108" width="348" height="4" rx="1" fill="#5F5E5A" opacity="0.5"/>
+    <!-- Downspout right -->
+    <rect x="722" y="112" width="8" height="195" rx="2" fill="#5F5E5A" opacity="0.5"/>
+    <!-- Gutter water (conventional — large, bright blue) -->
+    <rect id="gw-r" x="382" y="108" width="0" height="4" fill="#378ADD" opacity="0"/>
+    <!-- Title -->
+    <text x="556" y="100" text-anchor="middle" font-family="'DM Serif Display',serif" font-size="13" fill="#444441">Conventional roof</text>
+
+    <!-- GROUND -->
+    <rect x="0"   y="307" width="740" height="6"  fill="#C5C3B9"/>
+    <rect x="0"   y="313" width="740" height="37" fill="#888780"/>
+    <!-- Road markings -->
+    <rect x="344" y="319" width="52" height="5" rx="2" fill="#FAC775" opacity="0.4"/>
+    <rect x="344" y="333" width="52" height="5" rx="2" fill="#FAC775" opacity="0.4"/>
+    <!-- Kerbs -->
+    <rect x="10"  y="307" width="352" height="6" fill="#D3D1C7"/>
+    <rect x="378" y="307" width="352" height="6" fill="#D3D1C7"/>
+
+    <!-- Storm drains -->
+    <rect x="340" y="303" width="24" height="10" rx="2" fill="#5F5E5A" opacity="0.8"/>
+    <rect x="344" y="304" width="3"  height="8"  fill="#2C2C2A" opacity="0.7"/>
+    <rect x="350" y="304" width="3"  height="8"  fill="#2C2C2A" opacity="0.7"/>
+    <rect x="356" y="304" width="3"  height="8"  fill="#2C2C2A" opacity="0.7"/>
+    <rect x="376" y="303" width="24" height="10" rx="2" fill="#5F5E5A" opacity="0.8"/>
+    <rect x="380" y="304" width="3"  height="8"  fill="#2C2C2A" opacity="0.7"/>
+    <rect x="386" y="304" width="3"  height="8"  fill="#2C2C2A" opacity="0.7"/>
+    <rect x="392" y="304" width="3"  height="8"  fill="#2C2C2A" opacity="0.7"/>
+
+    <!-- FLOOD WATER: left = clean small, right = murky large -->
+    <rect id="flood-l" x="10"  y="340" width="352" height="0" fill="#85B7EB" opacity="0.35"/>
+    <rect id="flood-r" x="378" y="340" width="352" height="0" fill="#7A5C2E" opacity="0.60"/>
+
+    <!-- POLLUTANT LABELS (hidden until step 4) -->
+    <g id="pollutant-labels" opacity="0">
+      <line x1="415" y1="326" x2="415" y2="309" stroke="#5F4020" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <rect x="381" y="292" width="68" height="16" rx="4" fill="#FAC775" opacity="0.95"/>
+      <text x="415" y="303" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" fill="#633806">sediment</text>
+
+      <line x1="508" y1="326" x2="508" y2="309" stroke="#5F4020" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <rect x="470" y="292" width="76" height="16" rx="4" fill="#FAC775" opacity="0.95"/>
+      <text x="508" y="303" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" fill="#633806">pollutants</text>
+
+      <line x1="610" y1="326" x2="610" y2="309" stroke="#5F4020" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <rect x="566" y="292" width="88" height="16" rx="4" fill="#FAC775" opacity="0.95"/>
+      <text x="610" y="303" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" fill="#633806">contaminants</text>
+
+      <line x1="706" y1="326" x2="706" y2="309" stroke="#5F4020" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <rect x="672" y="292" width="60" height="16" rx="4" fill="#FAC775" opacity="0.95"/>
+      <text x="702" y="303" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" fill="#633806">debris</text>
+    </g>
+
+    <!-- CLEAN WATER LABEL (green roof side, shown steps 4 and 5) -->
+    <g id="clean-water-label" opacity="0">
+      <line x1="184" y1="326" x2="184" y2="309" stroke="#0F6E56" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <rect x="114" y="292" width="140" height="16" rx="4" fill="#9FE1CB" opacity="0.95"/>
+      <text x="184" y="303" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" fill="#085041">filtered clean water</text>
+    </g>
+
+    <!-- RAIN DROPS container -->
+    <g id="drops"></g>
+    <!-- FLOW LINES container (trickle + runoff) -->
+    <g id="flowlines"></g>
+
+    <!-- DIVIDER -->
+    <line x1="370" y1="0" x2="370" y2="350" stroke="#D3D1C7" stroke-width="1" stroke-dasharray="5 4"/>
+
+  </svg>
+
+  <div class="desc" id="desc"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Green roof — rainfall retained</div>
+      <div class="stat-value green" id="s1">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Runoff reduction vs conventional</div>
+      <div class="stat-value green" id="s2">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Conventional roof — street impact</div>
+      <div class="stat-value red" id="s3">—</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="swatch" style="background:#C0DD97;border:1px solid #639922"></div>Vegetation</div>
+    <div class="legend-item"><div class="swatch" style="background:#8B5E3C"></div>Soil substrate</div>
+    <div class="legend-item"><div class="swatch" style="background:#D3D1C7;border:1px solid #888780"></div>Gravel filtration</div>
+    <div class="legend-item"><div class="swatch" style="background:#444441"></div>Waterproof membrane</div>
+    <div class="legend-item"><div class="swatch" style="background:#85B7EB;opacity:0.8"></div>Clean filtered water</div>
+    <div class="legend-item"><div class="swatch" style="background:#7A5C2E;opacity:0.75"></div>Polluted flood water</div>
+  </div>
+</div>
+
+<script>
+var NS = 'http://www.w3.org/2000/svg';
+var step = 0;
+var rainTimer    = null;
+var trickleTimer = null;
+var runoffTimer  = null;
+
+var steps = [
+  {
+    title: 'Step 1 — rain begins',
+    desc:  'Rain falls equally on both roofs. At this point both look identical — water is just starting to land on each surface. The difference is what happens next.',
+    rain: true, intensity: 2, percL: false,
+    gutterL: 0,   gutterR: 0,
+    floodL:  0,   floodR:  0,
+    runoffR: false, pollutants: false, trickle: false,
+    s1: '—', s2: '—', s3: '—',
+  },
+  {
+    title: 'Step 2 — green roof absorbs',
+    desc:  'The vegetation, growing medium and gravel absorb most of the rainfall on the green roof. Water percolates slowly through the layers. The conventional roof has no absorption — all water heads straight for the gutter.',
+    rain: true, intensity: 2, percL: true,
+    gutterL: 28,  gutterR: 320,
+    floodL:  0,   floodR:  0,
+    runoffR: false, pollutants: false, trickle: false,
+    s1: '~75%', s2: '~80%', s3: 'No flooding yet',
+  },
+  {
+    title: 'Step 3 — gutters fill',
+    desc:  'The conventional gutter fills rapidly — all surface runoff funnels straight into it. The green roof gutter collects only a small amount of water after it slowly passes through all the filtration layers.',
+    rain: true, intensity: 3, percL: true,
+    gutterL: 40,  gutterR: 348,
+    floodL:  0,   floodR:  0,
+    runoffR: true, pollutants: false, trickle: true,
+    s1: '~75%', s2: '~80%', s3: 'Gutter at capacity',
+  },
+  {
+    title: 'Step 4 — water hits the street',
+    desc:  'The overflowing conventional gutter dumps a large volume of polluted water onto the street all at once. This surge overwhelms the storm drain. The green roof releases only a slow trickle of clean filtered water — the drain handles it easily.',
+    rain: true, intensity: 3, percL: true,
+    gutterL: 40,  gutterR: 348,
+    floodL:  5,   floodR:  18,
+    runoffR: true, pollutants: true, trickle: true,
+    s1: '~75%', s2: '~80%', s3: 'Drain overwhelmed',
+  },
+  {
+    title: 'Step 5 — flooding',
+    desc:  'The storm drain on the conventional side is completely overwhelmed. Polluted water — carrying oil, sediment, heavy metals and debris — backs up and floods the street. The green roof side shows only a small trickle of clean water, safely handled with no flooding.',
+    rain: false, intensity: 0, percL: false,
+    gutterL: 28,  gutterR: 348,
+    floodL:  7,   floodR:  33,
+    runoffR: false, pollutants: true, trickle: false,
+    s1: '~75%', s2: '~80%', s3: 'Street flooded',
+  },
+];
+
+function buildDots() {
+  var c = document.getElementById('dots');
+  c.innerHTML = '';
+  steps.forEach(function(_, i) {
+    var d = document.createElement('button');
+    d.className = 'dot' + (i === step ? ' active' : '');
+    d.setAttribute('aria-label', 'Step ' + (i + 1));
+    d.onclick = (function(idx) { return function() { goTo(idx); }; })(i);
+    c.appendChild(d);
+  });
+}
+
+function goTo(i) {
+  step = Math.max(0, Math.min(steps.length - 1, i));
+  render();
+}
+function move(dir) { goTo(step + dir); }
+
+function render() {
+  var s = steps[step];
+  document.getElementById('step-title').textContent = s.title;
+  document.getElementById('desc').textContent       = s.desc;
+  document.getElementById('prevBtn').disabled       = step === 0;
+  document.getElementById('nextBtn').disabled       = step === steps.length - 1;
+  document.getElementById('s1').textContent = s.s1;
+  document.getElementById('s2').textContent = s.s2;
+  document.getElementById('s3').textContent = s.s3;
+  buildDots();
+
+  setGutter('gw-l', s.gutterL, '#85B7EB', s.gutterL > 0 ? 0.5 : 0);
+  setGutter('gw-r', s.gutterR, '#378ADD', s.gutterR > 0 ? 0.6 : 0);
+  animFlood('flood-l', s.floodL, false);
+  animFlood('flood-r', s.floodR, true);
+
+  var pl = document.getElementById('pollutant-labels');
+  if (pl) pl.setAttribute('opacity', s.pollutants ? '1' : '0');
+  var cl = document.getElementById('clean-water-label');
+  if (cl) cl.setAttribute('opacity', s.pollutants ? '1' : '0');
+
+  stopTimers();
+  if (s.rain)    startRain(s.intensity, s.percL);
+  if (s.trickle) startTrickle();
+  if (s.runoffR) startRunoff();
+}
+
+function setGutter(id, w, col, op) {
+  var el = document.getElementById(id); if (!el) return;
+  el.setAttribute('width', w);
+  el.setAttribute('fill', col);
+  el.setAttribute('opacity', op);
+}
+
+function animFlood(id, targetH, isRight) {
+  var el = document.getElementById(id); if (!el) return;
+  var cur  = parseFloat(el.getAttribute('height')) || 0;
+  var t0   = performance.now();
+  var dur  = 700;
+  var baseY = 313;
+  function frame(now) {
+    var t    = Math.min((now - t0) / dur, 1);
+    var ease = 1 - Math.pow(1 - t, 3);
+    var h    = cur + (targetH - cur) * ease;
+    el.setAttribute('height',  h.toFixed(2));
+    el.setAttribute('y',       (baseY + (37 - h)).toFixed(2));
+    el.setAttribute('opacity', h > 0.5 ? (isRight ? '0.60' : '0.35') : '0');
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function stopTimers() {
+  if (rainTimer)    { clearInterval(rainTimer);    rainTimer    = null; }
+  if (trickleTimer) { clearInterval(trickleTimer); trickleTimer = null; }
+  if (runoffTimer)  { clearInterval(runoffTimer);  runoffTimer  = null; }
+  document.getElementById('drops').innerHTML     = '';
+  document.getElementById('flowlines').innerHTML = '';
+}
+
+function startRain(intensity, percL) {
+  var count = [0, 1, 2, 3][Math.min(intensity, 3)];
+  rainTimer = setInterval(function() {
+    for (var i = 0; i < count; i++) {
+      (function(idx) {
+        setTimeout(function() { spawnDrop(percL); }, idx * 130);
+      })(i);
+    }
+  }, 480);
+}
+
+function startTrickle() {
+  trickleTimer = setInterval(spawnTrickle, 2600);
+  spawnTrickle();
+}
+
+function startRunoff() {
+  runoffTimer = setInterval(spawnRunoffLine, 850);
+  spawnRunoffLine();
+}
+
+function spawnDrop(percL) {
+  var c = document.getElementById('drops'); if (!c) return;
+  var side = Math.random() > 0.5 ? 'L' : 'R';
+  var x    = side === 'L' ? 15 + Math.random() * 335 : 387 + Math.random() * 335;
+  var landY = 108;
+
+  var drop = document.createElementNS(NS, 'ellipse');
+  drop.setAttribute('cx', x);   drop.setAttribute('cy', 15);
+  drop.setAttribute('rx', 1.5); drop.setAttribute('ry', 4);
+  drop.setAttribute('fill', '#378ADD'); drop.setAttribute('opacity', '0');
+  c.appendChild(drop);
+
+  var t0 = performance.now();
+  (function frame(now) {
+    var t = Math.min((now - t0) / 460, 1);
+    drop.setAttribute('cy', (15 + (landY - 15) * t).toFixed(1));
+    drop.setAttribute('opacity', (t < 0.15 ? t * 6 : t > 0.8 ? (1 - t) * 5 : 0.75).toFixed(2));
+    if (t < 1) { requestAnimationFrame(frame); return; }
+    drop.remove();
+    var col = (side === 'L' && percL) ? '#639922' : '#378ADD';
+    spawnPulse(x, landY + 6, col);
+  })(t0);
+}
+
+function spawnPulse(x, y, color) {
+  var c = document.getElementById('drops'); if (!c) return;
+  var el = document.createElementNS(NS, 'circle');
+  el.setAttribute('cx', x); el.setAttribute('cy', y);
+  el.setAttribute('r', '2'); el.setAttribute('fill', 'none');
+  el.setAttribute('stroke', color); el.setAttribute('stroke-width', '1');
+  c.appendChild(el);
+  var t0 = performance.now();
+  (function anim(now) {
+    var t = Math.min((now - t0) / 560, 1);
+    el.setAttribute('r',       (2 + t * 9).toFixed(1));
+    el.setAttribute('opacity', (1 - t).toFixed(2));
+    if (t < 1) requestAnimationFrame(anim);
+    else el.remove();
+  })(t0);
+}
+
+function spawnTrickle() {
+  var c = document.getElementById('flowlines'); if (!c) return;
+  var line = document.createElementNS(NS, 'line');
+  line.setAttribute('x1', 354); line.setAttribute('y1', 187);
+  line.setAttribute('x2', 354); line.setAttribute('y2', 305);
+  line.setAttribute('stroke', '#85B7EB');
+  line.setAttribute('stroke-width', '1.5');
+  line.setAttribute('stroke-dasharray', '4 10');
+  line.setAttribute('stroke-dashoffset', '180');
+  line.setAttribute('opacity', '0');
+  c.appendChild(line);
+  var t0 = performance.now();
+  (function anim(now) {
+    var t = Math.min((now - t0) / 1900, 1);
+    line.setAttribute('stroke-dashoffset', (180 * (1 - t)).toFixed(1));
+    line.setAttribute('opacity', (t < 0.2 ? t * 2.8 : t > 0.75 ? (1 - t) * 4 : 0.5).toFixed(2));
+    if (t < 1) requestAnimationFrame(anim);
+    else setTimeout(function() { line.remove(); }, 40);
+  })(t0);
+}
+
+function spawnRunoffLine() {
+  var c = document.getElementById('flowlines'); if (!c) return;
+  var line = document.createElementNS(NS, 'line');
+  line.setAttribute('x1', 726); line.setAttribute('y1', 115);
+  line.setAttribute('x2', 726); line.setAttribute('y2', 305);
+  line.setAttribute('stroke', '#378ADD');
+  line.setAttribute('stroke-width', '3.5');
+  line.setAttribute('stroke-dasharray', '8 5');
+  line.setAttribute('stroke-dashoffset', '220');
+  line.setAttribute('opacity', '0');
+  c.appendChild(line);
+  var t0 = performance.now();
+  (function anim(now) {
+    var t = Math.min((now - t0) / 900, 1);
+    line.setAttribute('stroke-dashoffset', (220 * (1 - t)).toFixed(1));
+    line.setAttribute('opacity', (t < 0.3 ? t * 2.5 : t > 0.7 ? (1 - t) * 3.2 : 0.8).toFixed(2));
+    if (t < 1) requestAnimationFrame(anim);
+    else setTimeout(function() { line.remove(); }, 40);
+  })(t0);
+}
+
+goTo(0);
+</script>
+</body>
+</html>
